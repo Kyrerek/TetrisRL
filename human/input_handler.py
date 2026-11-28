@@ -1,4 +1,5 @@
 import pygame
+from common.actions import Actions
 
 class InputHandler:
     def __init__(self):
@@ -22,12 +23,20 @@ class InputHandler:
         return self._get_action(newest_key)
 
     def _get_action(self, key_code):
-        match key_code:        
-            case pygame.K_LEFT: return 0 # left
-            case pygame.K_RIGHT: return 1 # right
-            case pygame.K_DOWN: return 2 # soft drop
-            case pygame.K_UP: return 3 # rotate clockwise
-            case pygame.K_z: return 4 # rotate counter-clockwise
-            case pygame.K_SPACE: return 5 # hard drop
-            case pygame.K_c | pygame.K_LSHIFT: return 6 # hold and change 
-            case _: return 7 #no-operation
+        match key_code:
+            case pygame.K_LEFT:
+                return Actions.LEFT
+            case pygame.K_RIGHT:
+                return Actions.RIGHT
+            case pygame.K_DOWN:
+                return Actions.SOFT_DROP
+            case pygame.K_UP:
+                return Actions.ROTATE_CW
+            case pygame.K_z:
+                return Actions.ROTATE_CCW
+            case pygame.K_SPACE:
+                return Actions.HARD_DROP
+            case pygame.K_c | pygame.K_LSHIFT:
+                return Actions.HOLD
+            case _:
+                return Actions.NO_OP
