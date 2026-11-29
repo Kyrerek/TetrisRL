@@ -271,7 +271,17 @@ class TetrisFullEnv(gym.Env):
     # ------------------------------------------------------------------ API gymnasium
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
-        self.env.reset(seed=seed)
+        engine_seed = None
+        if seed is not None:
+            # 1) silnik traktuje seed=0 jak brak seeda -> przesuwam o 1,
+            # 2) silnik tasuje "worek" klockow W MIEJSCU, wiec kolejnosc klockow zalezala od
+            #    poprzednich gier w tej samej instancji -> przed seedowaniem przywracam
+            #    worek do stanu poczatkowego. Dzieki temu seed jednoznacznie okresla klocki.
+            engine_seed = int(seed) + 1
+            rnd = self.base.randomizer
+            rnd.bag = np.arange(rnd.size, dtype=np.int8)
+            rnd.index = 0
+        self.env.reset(seed=engine_seed)
         return self._obs(), {"action_mask": self.action_mask.copy()}
 
     def step(self, action):
@@ -291,12 +301,15 @@ class TetrisFullEnv(gym.Env):
         if terminated:
             return (np.zeros(self.observation_space.shape, np.float32), self.r_game_over, True,
                     False, {"lines_cleared": lines, "remapped": was_remapped,
-                            "frames": len(plan["path"]), "swapped": br == 1})
+                            "frames": len(plan["path"]), "swapped": br == 1,
+                            "reward_parts": {"game_over": self.r_game_over}})
         holes_after = board_stats(self._locked())[0]
-        reward = (self.alive + LINE_REWARD[min(lines, 4)]
-                  - self.w_holes * (holes_after - holes_before))
+        parts = {"alive": self.alive, "lines": LINE_REWARD[min(lines, 4)],
+                 "holes": -self.w_holes * (holes_after - holes_before)}
+        reward = sum(parts.values())
         obs = self._obs()
         return obs, float(reward), False, False, {
+            "reward_parts": parts,
             "lines_cleared": lines, "holes": holes_after, "remapped": was_remapped,
             "frames": len(plan["path"]), "swapped": br == 1,
             "action_mask": self.action_mask.copy()}
