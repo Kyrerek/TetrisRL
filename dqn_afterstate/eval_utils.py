@@ -3,8 +3,8 @@ import csv
 
 import numpy as np
 
-from FullTetrisEnv import TetrisFullEnv
-from GameStatsWrapper import GameStatsWrapper
+from .FullTetrisEnv import TetrisFullEnv
+from .GameStatsWrapper import GameStatsWrapper
 
 COLS = ["seed", "result", "lines", "points", "pieces", "swaps", "reward_total",
         "reward_positive", "reward_negative", "game_frames", "elapsed_s",
